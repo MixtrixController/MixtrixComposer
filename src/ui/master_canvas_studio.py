@@ -3676,11 +3676,11 @@ class InlineCanvasStagePanel(QFrame):
         if not mapper_tracks:
             if self.active_canvas_group == "all":
                 mapper_tracks = [
-                    TrackModel("Payung 1", DeviceType.UMBRELLA),
+                    TrackModel("Payung V1 1", DeviceType.UMBRELLA_V1),
                     TrackModel("Kostum 1", DeviceType.COSTUME),
                 ]
             else:
-                fallback_dt = DeviceType.COSTUME if self.active_canvas_group == "costume" else DeviceType.UMBRELLA
+                fallback_dt = DeviceType.COSTUME if self.active_canvas_group == "costume" else DeviceType.UMBRELLA_V1
                 fallback_nm = "Kostum 1" if fallback_dt == DeviceType.COSTUME else "Payung 1"
                 mapper_tracks = [TrackModel(fallback_nm, fallback_dt)]
         tracks = all_tracks or mapper_tracks

@@ -423,13 +423,13 @@ class DevicesDialog(QDialog):
         top_row.addWidget(lbl_ssid)
 
         if is_remote:
-            lbl_rem_badge = QLabel("REMOTE • NAMA TERKUNCI", card)
+            lbl_rem_badge = QLabel("REMOTE", card)
             lbl_rem_badge.setStyleSheet(
                 "background-color: rgba(168, 85, 247, 0.18); color: #d8b4fe; "
                 "border: 1px solid rgba(192, 132, 252, 0.50); border-radius: 4px; "
                 "font-size: 9.5px; font-weight: bold; padding: 2px 7px;"
             )
-            lbl_rem_badge.setToolTip("MixTrix Remote terdaftar khusus manajemen & upgrade firmware (nama permanen, tidak masuk daftar Render)")
+            lbl_rem_badge.setToolTip("MixTrix Remote — Wireless Remote Controller")
             top_row.addWidget(lbl_rem_badge)
         elif is_trzk:
             from ..core.serial_uploader import get_device_display_name
@@ -586,7 +586,13 @@ class DevicesDialog(QDialog):
         else:
             tmp_html = "<span style='color:#7b8ea6;'>— (Perlu Upgrade Firmware)</span>" if is_trzk else "<span style='color:#5c6f88;'>—</span>"
 
-        id_html = f" &nbsp;|&nbsp; Chip ID: <b style='color:#93c5fd;'>{chip_id}</b>" if chip_id else ""
+        is_native = bool(port_info.get("is_native", False))
+        conn_label = (
+            "MixTrix USB Data" if is_remote else (
+                "MixTrix USB High-Speed" if is_native else "MixTrix USB Serial"
+            )
+        )
+        id_html = f" &nbsp;|&nbsp; Hardware ID: <b style='color:#93c5fd;'>{chip_id}</b>" if chip_id else ""
         rec_hint = (
             "<br><span style='color:#fbbf24;'>⚡ MixTrix Recovery Mode Siap — Klik <b>Update FW</b> atau <b>Manual .mtfw</b> untuk pasang firmware otomatis.</span>"
             if (not is_trzk and is_esp) else ""
@@ -594,16 +600,16 @@ class DevicesDialog(QDialog):
         if is_remote:
             details_html = (
                 f"<div style='color: #8899aa; font-size: 11px; line-height: 148%;'>"
-                f"Tipe: <b style='color:#d8b4fe;'>{clean_type}</b> &nbsp;|&nbsp; Driver: {desc_text}{id_html}<br>"
-                f"Fungsi: <b style='color:#e2e8f0;'>Wireless Remote Controller</b> &nbsp;|&nbsp; Nama Permanen (Terkunci) • Khusus Manajemen Channel &amp; Upgrade Firmware"
+                f"Tipe: <b style='color:#d8b4fe;'>{clean_type}</b> &nbsp;|&nbsp; Koneksi: <b style='color:#cbd5e1;'>{conn_label}</b>{id_html}<br>"
+                f"Fungsi: <b style='color:#e2e8f0;'>Wireless Remote Controller</b> &nbsp;|&nbsp; Manajemen Channel &amp; Upgrade Firmware"
                 f"</div>"
             )
         else:
             details_html = (
                 f"<div style='color: #8899aa; font-size: 11px; line-height: 148%;'>"
-                f"Tipe: <b style='color:#e0e8f5;'>{clean_type}</b> &nbsp;|&nbsp; Driver: {desc_text}{id_html}<br>"
+                f"Tipe: <b style='color:#e0e8f5;'>{clean_type}</b> &nbsp;|&nbsp; Koneksi: <b style='color:#cbd5e1;'>{conn_label}</b>{id_html}<br>"
                 f"Penyimpanan Memory: {mem_str} &nbsp;|&nbsp; Status Bank: {bank_summary}<br>"
-                f"Baterai Realtime: {bat_html} &nbsp;|&nbsp; Suhu Chip: {tmp_html}{rec_hint}"
+                f"Baterai Realtime: {bat_html} &nbsp;|&nbsp; Suhu Sistem: {tmp_html}{rec_hint}"
                 f"</div>"
             )
         lbl_details = QLabel(details_html, card)

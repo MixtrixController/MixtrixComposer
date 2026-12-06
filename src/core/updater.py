@@ -18,7 +18,7 @@ from typing import Tuple, Optional, Dict, Any
 from PySide6.QtCore import QThread, Signal, QSettings
 
 
-APP_VERSION = "3.7.1"
+APP_VERSION = "3.7.2"
 # Official GitHub Releases repositories for MixTrix Composer & MixTrix Controller Firmware
 DEFAULT_GITHUB_REPO = "MixtrixController/MixtrixComposer"
 DEFAULT_FIRMWARE_REPO = "MixtrixController/MixtrixFirmware"

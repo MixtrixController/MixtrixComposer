@@ -121,11 +121,12 @@ class TimelineToolbar(QWidget):
         """)
         self.btn_new_track.setCursor(Qt.CursorShape.PointingHandCursor)
 
-        # Dropdown menu (Umbrella / Payung & Leviwand — auto-localized by language!)
+        # Dropdown menu (Payung V1 & Kostum LED — Payung Default & Leviwand disembunyikan dari UI pembuatan device)
         from ..core.i18n import tr as _tr
         self.menu_new_track = QMenu(self)
         self.act_umbrella = QAction(_tr("Payung", "Umbrella"), self)
-        self.act_umbrella.triggered.connect(lambda: self.add_track_requested.emit(_tr("Payung 1", "Umbrella 1"), DeviceType.UMBRELLA))
+        self.act_umbrella.triggered.connect(lambda: self.add_track_requested.emit(_tr("Payung V1 1", "Umbrella V1 1"), DeviceType.UMBRELLA_V1))
+        self.act_umbrella.setVisible(False)
         self.menu_new_track.addAction(self.act_umbrella)
 
         self.act_umbrella_v1 = QAction(_tr("Payung V1", "Umbrella V1"), self)

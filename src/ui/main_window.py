@@ -1442,7 +1442,7 @@ class MainWindow(QMainWindow):
         self.top_menu.duplicate_track_triggered.connect(self.timeline_view.duplicate_active_track)
         self.top_menu.import_audio_triggered.connect(self._import_audio_dialog)
         from ..core.i18n import tr as _tr_mw
-        self.top_menu.add_umbrella_track_triggered.connect(lambda: self.add_track(_tr_mw("Payung 1", "Umbrella 1"), DeviceType.UMBRELLA))
+        self.top_menu.add_umbrella_track_triggered.connect(lambda: self.add_track(_tr_mw("Payung V1 1", "Umbrella V1 1"), DeviceType.UMBRELLA_V1))
         self.top_menu.add_umbrella_v1_track_triggered.connect(lambda: self.add_track(_tr_mw("Payung V1 1", "Umbrella V1 1"), DeviceType.UMBRELLA_V1))
         self.top_menu.add_costume_track_triggered.connect(lambda: self.add_track(_tr_mw("Kostum 1", "Costume 1"), DeviceType.COSTUME))
         self.top_menu.add_leviwand_track_triggered.connect(lambda: self.add_track("Leviwand 1", DeviceType.LEVIWAND))
@@ -3456,7 +3456,7 @@ class MainWindow(QMainWindow):
         brightness_val = float(getattr(clip, "brightness", 1.0)) * self.global_brightness
 
         target_tracks = self.project.tracks if self.project.tracks else [
-            TrackModel("Preview", DeviceType.UMBRELLA)
+            TrackModel("Preview", DeviceType.UMBRELLA_V1)
         ]
         if getattr(self.simulator, "canvas_mode", False) and hasattr(self.simulator, "inline_canvas_stage"):
             tids = [t.id for t in target_tracks]

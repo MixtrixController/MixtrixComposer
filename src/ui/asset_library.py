@@ -811,7 +811,7 @@ class AssetLibraryPanel(QFrame):
         )
         cal_img_card.setToolTip(
             "Calibrate (Diam per Baris) — Otomatis mengikuti jumlah baris & pixel tiap device "
-            "(Payung 33 baris/1.352 LED, Payung V1 25 baris/1.108 LED, Leviwand 58 LED, Kostum 320 LED)"
+            "(Payung V1 25 baris/1.108 LED, Kostum 320 LED)"
         )
         self._register_card(cal_img_card)
         self.image_cards.append(cal_img_card)

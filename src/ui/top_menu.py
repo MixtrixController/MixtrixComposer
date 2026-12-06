@@ -228,10 +228,11 @@ class TopMenuBar(QWidget):
         self.act_crop_left.triggered.connect(self.crop_left_triggered.emit)
         self.edit_menu.addAction(self.act_crop_left)
 
-        # 4. DEVICE MENU (Requirement: Track -> Device)
+        # 4. DEVICE MENU (Requirement: Track -> Device — Payung V1 aktif, Payung Default & Leviwand disembunyikan)
         self.track_menu = self.menu_bar.addMenu("Device")
         self.act_add_umbrella = QAction("Add Payung Device", self)
-        self.act_add_umbrella.triggered.connect(self.add_umbrella_track_triggered.emit)
+        self.act_add_umbrella.triggered.connect(self.add_umbrella_v1_track_triggered.emit)
+        self.act_add_umbrella.setVisible(False)
         self.track_menu.addAction(self.act_add_umbrella)
 
         self.act_add_umbrella_v1 = QAction("Add Payung V1 Device", self)
@@ -777,6 +778,17 @@ class TopMenuBar(QWidget):
                 releases = [
                     (
                         "LATEST", "#00e5ff",
+                        "v3.7.2 — Registrasi MixTrix Remote, Fix Notif Upgrade FW 100%, Filter Port Terdaftar, Last-Folder Explorer & Payung V1-Only",
+                        [
+                            ("Perbaikan Selesai Upgrade Firmware 100% di Tab Device:", "Memperbaiki sinyal penyelesaian upgrade firmware agar notifikasi berhasil langsung muncul saat progres mencapai 100%, kontrol otomatis terbuka kembali, dan daftar device langsung rescan otomatis tanpa perlu tutup-buka tab."),
+                            ("Registrasi MixTrix Remote & Branding Koneksi MixTrix:", "MixTrix Remote kini resmi terdaftar di tab Device untuk manajemen Sync Channel & Upgrade Firmware (Online maupun Manual .mtfw) dengan nama permanen, deteksi baud otomatis, serta label koneksi penuh MixTrix; dikecualikan otomatis dari daftar Render."),
+                            ("Filter Port Terdaftar di Tab Device:", "Menu Device kini hanya menampilkan perangkat MixTrix resmi yang lolos handshake sehingga port COM OS lain tidak lagi ikut terbaca."),
+                            ("Default Single Controller di Menu Render & Fokus Payung V1:", "Dialog Render selalu terbuka di mode Single Controller meskipun banyak perangkat terhubung, dan opsi Payung Default telah dihapus dari menu pembuatan device sehingga seluruh Payung langsung menggunakan standar Payung V1 (1.108 LED)."),
+                            ("Simpan Folder Terakhir di Semua File Explorer:", "Pemilihan file Manual .mtfw, import materi eksternal, audio, video, project, dan export kini otomatis mengingat folder terakhir per kategori dan tidak pernah kembali ke folder instalasi aplikasi."),
+                        ]
+                    ),
+                    (
+                        "PREVIOUS", "#a855f7",
                         "v3.7.1 — Geometri Baru Payung V1 (1.108 LED / 25 Baris) & Pasangan Firmware v0.2.8 (Deep Sleep + Wakeup 1s)",
                         [
                             ("Pembaruan Geometri Payung V1 (13 Baris/Jalur • 1.108 LED Fisik):", "Penyesuaian mapping Payung V1 menjadi 13 baris per jalur (530 LED aktif + 24 LED mati belokan 2-LED = 554 LED/jalur; total 1.108 LED fisik / 1.060 aktif / 3.324 byte per frame / 25 baris visual) di Simulator 2D/3D, Master Canvas, Kalibrasi, dan Render/Upload."),

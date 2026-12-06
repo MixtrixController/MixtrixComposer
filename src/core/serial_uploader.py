@@ -165,6 +165,24 @@ def is_native_usb_cdc(port_name: str) -> bool:
     return False
 
 
+def is_cp210x_bridge(port_name: str) -> bool:
+    """Detects Silicon Labs CP210x USB-UART bridge (ESP32 DevKitV1 Micro-USB, max 921600 baud)."""
+    if not port_name:
+        return False
+    clean = port_name.replace("\\\\.\\", "").strip().upper()
+    try:
+        for p in serial.tools.list_ports.comports():
+            if p.device.upper() == clean:
+                if getattr(p, "vid", None) == 0x10C4:
+                    return True
+                hw = (p.hwid or "").upper() + " " + (p.description or "").upper()
+                if "10C4" in hw or "CP210" in hw or "SILICON LABS" in hw:
+                    return True
+    except Exception:
+        pass
+    return False
+
+
 def open_serial_port(
     port_name: str,
     baud_rate: int = 2000000,
@@ -269,6 +287,15 @@ def force_takeover_port(port_name: str) -> bool:
 
 class SerialDeviceScanner:
     _upload_lock = threading.Lock()
+    _port_baud_cache: Dict[str, int] = {}
+
+    @classmethod
+    def get_port_baud(cls, port_name: str, default: int = 2000000) -> int:
+        if port_name and port_name in cls._port_baud_cache:
+            return int(cls._port_baud_cache[port_name])
+        if port_name and is_cp210x_bridge(port_name):
+            return 921600
+        return int(default)
     _port_locks_guard = threading.Lock()
     _port_locks: Dict[str, threading.RLock] = {}
     active_upload_ports: set = set()
@@ -413,9 +440,17 @@ class SerialDeviceScanner:
             return None
         ser = None
         try:
-            baud_candidates = [baud_rate]
-            if baud_rate != 115200 and not is_native_usb_cdc(port_name):
-                baud_candidates.append(115200)
+            cached_b = SerialDeviceScanner._port_baud_cache.get(port_name)
+            if cached_b:
+                baud_candidates = [int(cached_b)]
+            elif is_cp210x_bridge(port_name):
+                baud_candidates = [921600, 115200, 2000000]
+            elif not is_native_usb_cdc(port_name):
+                baud_candidates = [baud_rate, 921600, 115200]
+            else:
+                baud_candidates = [baud_rate]
+            # Deduplicate while preserving order
+            baud_candidates = list(dict.fromkeys(baud_candidates))
 
             for attempt_idx, try_baud in enumerate(baud_candidates):
                 if ser is not None:
@@ -463,6 +498,7 @@ class SerialDeviceScanner:
                                     payload = line[len("TRZK_DEV:"):].strip()
                                     parts = payload.split("|")
                                     if len(parts) >= 6:
+                                        SerialDeviceScanner._port_baud_cache[port_name] = int(try_baud)
                                         dev_type = parts[0]
                                         ssid = parts[1]
                                         total_leds = int(parts[2]) if parts[2].isdigit() else 0
@@ -531,7 +567,8 @@ class SerialDeviceScanner:
             return None
         ser = None
         try:
-            ser = SerialDeviceScanner._open_port_candidates(port_name, baud_rate=baud_rate, timeout=0.04, write_timeout=0.25)
+            eff_baud = SerialDeviceScanner.get_port_baud(port_name, baud_rate)
+            ser = SerialDeviceScanner._open_port_candidates(port_name, baud_rate=eff_baud, timeout=0.04, write_timeout=0.25)
             if not ser or not ser.is_open:
                 return None
             ser.reset_input_buffer()
@@ -1522,7 +1559,8 @@ def set_device_sync_role(port_name: str, role_mode: int, baudrate: int = 2000000
     ControllerLiveSync.release_global(port_name)
     ser = None
     try:
-        ser = open_serial_port(port_name, baud_rate=baudrate, timeout=0.6, write_timeout=1.5)
+        eff_baud = SerialDeviceScanner.get_port_baud(port_name, baudrate)
+        ser = open_serial_port(port_name, baud_rate=eff_baud, timeout=0.6, write_timeout=1.5)
         time.sleep(0.05)
         ser.reset_input_buffer()
         ser.write(f"TRZK_SET_ROLE:{rm}\n".encode("utf-8"))
@@ -1558,7 +1596,8 @@ def set_device_channel(port_name: str, channel: int, baudrate: int = 2000000) ->
     ControllerLiveSync.release_global(port_name)
     ser = None
     try:
-        ser = open_serial_port(port_name, baud_rate=baudrate, timeout=0.6, write_timeout=1.5)
+        eff_baud = SerialDeviceScanner.get_port_baud(port_name, baudrate)
+        ser = open_serial_port(port_name, baud_rate=eff_baud, timeout=0.6, write_timeout=1.5)
         time.sleep(0.05)
         ser.reset_input_buffer()
         ser.write(f"TRZK_SET_CH:{ch}\n".encode("utf-8"))
@@ -1596,7 +1635,8 @@ def blink_identify_device(port_name: str, baudrate: int = 2000000) -> Tuple[bool
     ControllerLiveSync.release_global(port_name)
     ser = None
     try:
-        ser = open_serial_port(port_name, baud_rate=baudrate, timeout=0.5, write_timeout=1.0)
+        eff_baud = SerialDeviceScanner.get_port_baud(port_name, baudrate)
+        ser = open_serial_port(port_name, baud_rate=eff_baud, timeout=0.5, write_timeout=1.0)
         time.sleep(0.04)
         ser.reset_input_buffer()
         ser.write(b"TRZK_BLINK\n")
@@ -1687,7 +1727,8 @@ def set_device_wifi_password(port_name: str, new_password: str, baudrate: int = 
     ControllerLiveSync.release_global(port_name)
     ser = None
     try:
-        ser = open_serial_port(port_name, baud_rate=baudrate, timeout=0.6, write_timeout=1.5)
+        eff_baud = SerialDeviceScanner.get_port_baud(port_name, baudrate)
+        ser = open_serial_port(port_name, baud_rate=eff_baud, timeout=0.6, write_timeout=1.5)
         time.sleep(0.05)
         ser.reset_input_buffer()
         ser.write(f"TRZK_SET_PASS:{pwd}\n".encode("utf-8"))
@@ -1727,7 +1768,8 @@ def set_device_wifi_hidden(port_name: str, hidden: bool, baudrate: int = 2000000
     ControllerLiveSync.release_global(port_name)
     ser = None
     try:
-        ser = open_serial_port(port_name, baud_rate=baudrate, timeout=0.6, write_timeout=1.5)
+        eff_baud = SerialDeviceScanner.get_port_baud(port_name, baudrate)
+        ser = open_serial_port(port_name, baud_rate=eff_baud, timeout=0.6, write_timeout=1.5)
         time.sleep(0.05)
         ser.reset_input_buffer()
         ser.write(f"TRZK_SET_WHIDE:{req_val}\n".encode("utf-8"))
@@ -1815,7 +1857,7 @@ class FirmwareUpgradeWorker(QThread):
         super().__init__(parent)
         self.port_name = port_name
         self.bin_path = bin_path
-        self.baudrate = baudrate
+        self.baudrate = SerialDeviceScanner.get_port_baud(port_name, baudrate)
         self.force_bootloader = bool(force_bootloader)
 
     def _flash_via_esptool_bootloader(self, fw_data: bytes, port_name: str) -> Tuple[bool, str]:
