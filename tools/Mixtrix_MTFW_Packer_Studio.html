@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>MixTrix .MTFW Firmware Studio Pro</title>
+  <style>
+    /* =====================================================================
+       MIXTRIX COMPOSER v3.3 STUDIO PRO — OBSIDIAN & CYAN-PURPLE HARMONIZED THEME
+       ===================================================================== */
+    *, ::before, ::after { box-sizing: border-box; border-width: 0; border-style: solid; border-color: #1c2740; }
+    html {
+      line-height: 1.5;
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+    body {
+      margin: 0;
+      background-color: #060912;
+      color: #e6edf7;
+      background-image:
+        radial-gradient(ellipse at 12% 10%, rgba(0, 229, 255, 0.08) 0%, transparent 42%),
+        radial-gradient(ellipse at 88% 85%, rgba(168, 85, 247, 0.10) 0%, transparent 45%),
+        linear-gradient(180deg, #060912 0%, #080c17 100%);
+      min-height: 100vh;
+      padding-bottom: 3rem;
+    }
+    h1, h2, h3, p, pre { margin: 0; padding: 0; }
+    code, pre { font-family: 'JetBrains Mono', Consolas, ui-monospace, monospace; }
+    button, input { font-family: inherit; font-size: 100%; color: inherit; margin: 0; padding: 0; }
+    button { background: transparent; cursor: pointer; transition: all 0.16s ease; }
+    button:active:not(:disabled) { transform: scale(0.98); }
+    button:disabled { cursor: not-allowed; opacity: 0.45; }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #070b14; }
+    ::-webkit-scrollbar-thumb { background: #22304c; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #00e5ff; }
+
+    /* Top Bar matching MixTrix Composer TopMenu */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: linear-gradient(90deg, #070b16 0%, #0b1122 50%, #110b22 100%);
+      border-bottom: 1px solid #1d2a44;
+      backdrop-filter: blur(14px);
+    }
+    .topbar-inner {
+      max-width: 1260px; margin: 0 auto; padding: 10px 20px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .brand-wrap { display: flex; align-items: center; gap: 12px; }
+    .brand-logo { height: 28px; width: auto; display: block; }
+    .brand-fallback {
+      font-weight: 900; font-size: 18px; letter-spacing: 1px;
+      background: linear-gradient(90deg, #00e5ff, #a855f7, #ec4899);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .brand-meta { display: flex; flex-direction: column; line-height: 1.2; }
+    .brand-title { font-size: 11px; font-weight: 800; color: #f0f5ff; letter-spacing: 0.7px; }
+    .brand-sub { font-size: 10px; color: #7f94b4; }
+
+    /* Capsule Pills matching Composer's Devices & Render pills (28px height, 14px radius) */
+    .pill-group { display: flex; align-items: center; gap: 8px; }
+    .pill {
+      height: 28px; padding: 0 13px; border-radius: 14px;
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.2px;
+    }
+    .pill-dark {
+      background: #0d1424; color: #cfe2fa;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+    }
+    .pill-grad {
+      background: linear-gradient(90deg, #00c4e8 0%, #7c4dff 55%, #e040fb 100%);
+      color: #ffffff;
+      box-shadow: 0 0 16px rgba(124, 77, 255, 0.35);
+    }
+
+    /* Main Grid */
+    .container { max-width: 1260px; margin: 0 auto; padding: 18px 20px 0; }
+    .grid-main { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
+    @media (min-width: 1024px) {
+      .grid-main { grid-template-columns: 7fr 5fr; }
+    }
+    .stack { display: flex; flex-direction: column; gap: 14px; }
+
+    /* Studio Pro Harmonized Panel Card (matching Composer's Blue->Purple glowing frame) */
+    .studio-card {
+      position: relative;
+      background: linear-gradient(160deg, #0b101d 0%, #090d18 60%, #100b1d 100%);
+      border: 1.2px solid #223252;
+      border-radius: 12px;
+      padding: 16px 18px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    }
+    .studio-card.accent-frame {
+      border-color: rgba(124, 77, 255, 0.52);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55), 0 0 22px rgba(0, 229, 255, 0.07);
+    }
+    .card-hdr {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding-bottom: 10px; margin-bottom: 12px;
+      border-bottom: 1px solid #18233a;
+    }
+    .card-title { font-size: 12px; font-weight: 700; color: #38bdf8; letter-spacing: 0.4px; text-transform: uppercase; }
+    .card-title.purple { color: #c084fc; }
+    .card-title.green { color: #4ade80; }
+    .card-tag {
+      font-size: 10px; font-family: 'JetBrains Mono', monospace;
+      color: #8ba3c4; background: #0c1426; border: 1px solid #1e2d4a;
+      padding: 2px 8px; border-radius: 999px;
+    }
+
+    /* Dropzones */
+    .drop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 640px) { .drop-grid { grid-template-columns: 1fr; } }
+    .drop-zone {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 18px 14px; border: 1.5px dashed #2a3d62; border-radius: 10px;
+      background: #070b14; cursor: pointer; text-align: center; transition: all 0.16s ease;
+    }
+    .drop-zone:hover { border-color: #00e5ff; background: rgba(0, 229, 255, 0.05); }
+    .drop-zone.loaded { border-color: #22c55e; border-style: solid; background: rgba(34, 197, 94, 0.06); }
+    .dz-icon { font-size: 24px; margin-bottom: 5px; }
+    .dz-title { font-size: 12px; font-weight: 700; color: #f1f5f9; }
+    .dz-sub { font-size: 10.5px; font-family: 'JetBrains Mono', monospace; color: #7e94b5; margin-top: 4px; word-break: break-all; }
+
+    /* Inputs */
+    .field-lbl { display: block; font-size: 11px; font-weight: 600; color: #9db4d4; margin-bottom: 6px; }
+    .ctrl-input {
+      width: 100%; padding: 9px 12px; border-radius: 8px;
+      background: #070b14; color: #e8f1ff; border: 1px solid #223250;
+      font-size: 12px; font-weight: 600;
+    }
+    .ctrl-input:focus { outline: none; border-color: #00e5ff; box-shadow: 0 0 0 2px rgba(0, 229, 255, 0.14); }
+
+    /* Segmented Tabs matching Composer's [ Standard | Advance 3D ] HUD */
+    .seg-bar {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      padding: 4px; border-radius: 9px; background: #070b14; border: 1px solid #1b2842;
+    }
+    .seg-btn {
+      padding: 7px 10px; border-radius: 7px; font-size: 11px; font-weight: 700;
+      color: #8ca3c4; text-align: center;
+    }
+    .seg-btn:hover { color: #ffffff; }
+    .seg-btn.active {
+      background: linear-gradient(90deg, #00c4e8, #7c4dff);
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(0, 196, 232, 0.28);
+    }
+
+    /* Inner Dark Boxes */
+    .inner-box {
+      background: #070b14; border: 1px solid #1b2842; border-radius: 9px;
+      padding: 11px 13px; font-size: 11.5px; color: #b7cae4;
+    }
+    .row-kv { display: flex; justify-content: space-between; align-items: center; padding: 3px 0; font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+    .row-kv span:first-child { color: #7f95b5; }
+
+    /* Buttons matching Composer CTA */
+    .btn-primary {
+      width: 100%; padding: 12px 16px; border-radius: 9px;
+      background: linear-gradient(90deg, #00c4e8 0%, #7c4dff 52%, #e040fb 100%);
+      color: #ffffff; font-weight: 800; font-size: 12.5px; letter-spacing: 0.4px;
+      border: 1px solid rgba(56, 246, 255, 0.65);
+      box-shadow: 0 6px 22px rgba(124, 77, 255, 0.35);
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-primary:hover {
+      background: linear-gradient(90deg, #00e5ff 0%, #9333ea 52%, #f472b6 100%);
+      box-shadow: 0 8px 26px rgba(0, 229, 255, 0.38);
+    }
+    .btn-soft {
+      padding: 6px 12px; border-radius: 7px; font-size: 11px; font-weight: 700;
+      background: #121b30; color: #7dd3fc; border: 1px solid #263c63;
+    }
+    .btn-soft:hover { border-color: #00e5ff; color: #ffffff; background: #192642; }
+
+    .hidden { display: none !important; }
+    .flex-row { display: flex; gap: 8px; align-items: center; }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 12px; }
+
+    pre.code-box {
+      background: #060a12; border: 1px solid #1b2842; border-radius: 9px;
+      padding: 11px 12px; font-size: 11px; color: #4ade80; overflow-x: auto; line-height: 1.55;
+    }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; z-index: 50;
+      background: linear-gradient(90deg, #00c4e8, #7c4dff);
+      color: #ffffff; font-weight: 700; padding: 11px 18px; border-radius: 10px;
+      font-size: 12px; border: 1px solid #38bdf8;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.6);
+      transform: translateY(70px); opacity: 0; pointer-events: none; transition: all 0.22s ease;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast">⚡ Berhasil!</div>
+
+  <!-- Studio Pro Top Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-wrap">
+        <img src="../assets/icons/header_banner.png" alt="MixTrix" class="brand-logo" onerror="this.style.display='none';document.getElementById('brandTxt').style.display='block';">
+        <span id="brandTxt" class="brand-fallback" style="display:none;">MixTrix</span>
+        <div class="brand-meta">
+          <span class="brand-title">FIRMWARE STUDIO v3.3</span>
+          <span class="brand-sub">Official .MTFW Encrypted Firmware Packer &amp; Key Manager</span>
+        </div>
+      </div>
+      <div class="pill-group">
+        <span class="pill pill-dark">🔐 128-Bit Rolling Key</span>
+        <span class="pill pill-grad">✦ Format .MTFW</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="grid-main">
+
+      <!-- LEFT COLUMN: SOURCE FILES & KEY CONFIG -->
+      <div class="stack">
+        <section class="studio-card accent-frame">
+          <div class="card-hdr">
+            <h2 class="card-title">1. Sumber Firmware MixTrix Controller</h2>
+            <span class="card-tag">MTFW Stream Bundle</span>
+          </div>
+
+          <div class="drop-grid">
+            <label for="fwFile" id="dzFw" class="drop-zone">
+              <div class="dz-icon">⚙️</div>
+              <div class="dz-title">Firmware Binary (.ino.bin) *Wajib</div>
+              <div id="fwInfoLbl" class="dz-sub">Klik untuk pilih file .bin</div>
+              <input type="file" id="fwFile" accept=".bin,.BIN" class="hidden" onchange="onFilePicked('fw')">
+            </label>
+
+            <label for="htmlFile" id="dzHtml" class="drop-zone">
+              <div class="dz-icon">🎨</div>
+              <div class="dz-title">PixelStudio (index.html) *Opsional</div>
+              <div id="htmlInfoLbl" class="dz-sub">Kosongkan jika hanya update firmware</div>
+              <input type="file" id="htmlFile" accept=".html,.htm" class="hidden" onchange="onFilePicked('html')">
+            </label>
+          </div>
+
+          <div class="mt-3">
+            <label class="field-lbl">Nama File Output Paket Terenkripsi (<code style="color:#38bdf8;">.mtfw</code>):</label>
+            <input type="text" id="outName" value="Mixtrix_Firmware_v0.1.3.mtfw" class="ctrl-input" style="font-family:'JetBrains Mono',monospace;color:#38bdf8;">
+          </div>
+        </section>
+
+        <section class="studio-card">
+          <div class="card-hdr">
+            <h2 class="card-title purple">2. Kunci Enkripsi &amp; Build Paket .MTFW</h2>
+            <span id="keyStatusBadge" class="card-tag" style="color:#4ade80;border-color:rgba(74,222,128,0.4);">● VALID (16 BYTES)</span>
+          </div>
+
+          <div class="seg-bar">
+            <button type="button" id="tabKeyDefault" class="seg-btn active" onclick="setKeyMode('default')">🔒 Default Key</button>
+            <button type="button" id="tabKeyPass" class="seg-btn" onclick="setKeyMode('passphrase')">🔑 Custom Password</button>
+            <button type="button" id="tabKeyHex" class="seg-btn" onclick="setKeyMode('hex')">🧬 Custom 16B Hex</button>
+          </div>
+
+          <div id="panelKeyDefault" class="inner-box mt-3">
+            Menggunakan <b style="color:#ffffff;">Kunci Standar MixTrix Controller</b> — siap langsung dipasang lewat Auto-Update Composer maupun Web OTA.
+          </div>
+
+          <div id="panelKeyPass" class="hidden mt-3">
+            <label class="field-lbl">Password / Passphrase Rahasia:</label>
+            <div class="flex-row">
+              <input type="text" id="customPassInput" value="MixtrixStageMaster2026!" class="ctrl-input" style="font-family:'JetBrains Mono',monospace;" oninput="updateActiveKey()">
+              <button type="button" onclick="generateRandomPassword()" class="btn-soft" style="white-space:nowrap;padding:9px 14px;">🎲 Acak</button>
+            </div>
+          </div>
+
+          <div id="panelKeyHex" class="hidden mt-3">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <label class="field-lbl" style="margin:0;">16-Byte Hex Key (32 karakter hex):</label>
+              <button type="button" onclick="generateRandomHexKey()" class="btn-soft">🎲 Acak 16B</button>
+            </div>
+            <input type="text" id="customHexInput" value="54 52 5A 4B 9E 37 79 B9 7F 4A 7C 15 F3 9C C0 60" class="ctrl-input" style="font-family:'JetBrains Mono',monospace;color:#fcd34d;" oninput="updateActiveKey()">
+          </div>
+
+          <div class="inner-box mt-3">
+            <div style="font-size:10px;color:#7f95b5;font-family:'JetBrains Mono',monospace;margin-bottom:4px;">ACTIVE 128-BIT MASTER KEY (HEX):</div>
+            <div id="activeKeyHexDisplay" style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#38bdf8;font-weight:700;word-break:break-all;">
+              54 52 5A 4B 9E 37 79 B9 7F 4A 7C 15 F3 9C C0 60
+            </div>
+          </div>
+
+          <button type="button" id="btnBuild" onclick="buildMtfwBundle()" class="btn-primary mt-3">
+            <span>⚡</span>
+            <span>ENKRIPSI &amp; DOWNLOAD PAKET .MTFW SEKARANG</span>
+          </button>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN: TELEMETRY, C++ SNIPPET & VERIFIER -->
+      <div class="stack">
+        <section class="studio-card">
+          <div class="card-hdr">
+            <h2 class="card-title green">Ringkasan &amp; Telemetri Paket</h2>
+            <span class="card-tag">Header 24-Byte</span>
+          </div>
+          <div class="inner-box">
+            <div class="row-kv"><span>Status Paket:</span><b id="stBuildStatus" style="color:#fcd34d;">Menunggu File...</b></div>
+            <div class="row-kv"><span>Ukuran Firmware:</span><span id="stFwSize">0 B</span></div>
+            <div class="row-kv"><span>Ukuran index.html:</span><span id="stHtmlSize">0 B (Opsional)</span></div>
+            <div class="row-kv"><span>Total Ukuran .mtfw:</span><b id="stTotalSize" style="color:#38bdf8;">0 KB</b></div>
+            <div class="row-kv"><span>Dynamic Salt:</span><span id="stSalt" style="color:#c084fc;">-</span></div>
+            <div class="row-kv"><span>Plaintext CRC32:</span><b id="stCrc" style="color:#4ade80;">-</b></div>
+          </div>
+        </section>
+
+        <section class="studio-card">
+          <div class="card-hdr">
+            <h2 class="card-title">Kode C++ Firmware Controller</h2>
+            <button type="button" onclick="copyCppSnippet()" class="btn-soft">📑 Copy C++</button>
+          </div>
+          <pre id="cppCodeBox" class="code-box"></pre>
+        </section>
+
+        <section class="studio-card">
+          <div class="card-hdr">
+            <h2 class="card-title purple">Inspector &amp; Penguji File .MTFW</h2>
+            <span class="card-tag">CRC32 Check</span>
+          </div>
+          <input type="file" id="verifyFileInput" accept=".mtfw,.MTFW,.trzk,.TRZK" class="ctrl-input" onchange="verifyMtfwPackage(event)">
+          <div id="verifyResultBox" class="hidden inner-box mt-2" style="font-family:'JetBrains Mono',monospace;font-size:11px;line-height:1.55;"></div>
+        </section>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    const DEFAULT_KEY = new Uint8Array([
+      0x54, 0x52, 0x5A, 0x4B, 0x9E, 0x37, 0x79, 0xB9,
+      0x7F, 0x4A, 0x7C, 0x15, 0xF3, 0x9C, 0xC0, 0x60
+    ]);
+    const MTFW_MAGIC = new Uint8Array([0x4D, 0x54, 0x46, 0x57, 0x01, 0x26, 0xA5, 0x5A]);
+    const LEGACY_TRZK_MAGIC = new Uint8Array([0x54, 0x52, 0x5A, 0x4B, 0x09, 0x26, 0xA5, 0x5A]);
+
+    let currentKeyMode = 'default';
+    let activeMasterKey = new Uint8Array(DEFAULT_KEY);
+
+    const crcTable = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      let c = i;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      crcTable[i] = c >>> 0;
+    }
+
+    function crc32Update(crc, buf) {
+      let c = (crc ^ 0xFFFFFFFF) >>> 0;
+      for (let i = 0; i < buf.length; i++) c = (crcTable[(c ^ buf[i]) & 0xFF] ^ (c >>> 8)) >>> 0;
+      return (c ^ 0xFFFFFFFF) >>> 0;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.innerText = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2400);
+    }
+
+    function deriveKeyFromPassphrase(pass) {
+      const out = new Uint8Array(DEFAULT_KEY);
+      const bytes = new TextEncoder().encode(pass || 'MIXTRIX');
+      let h1 = 0x811C9DC5 >>> 0, h2 = 0x9E3779B9 >>> 0;
+      for (let round = 0; round < 64; round++) {
+        for (let i = 0; i < bytes.length; i++) {
+          const b = bytes[i];
+          h1 = Math.imul(h1 ^ b, 0x01000193) >>> 0;
+          h2 = (Math.imul(h2 + b + round, 0x85EBCA6B) ^ (h1 >>> 13)) >>> 0;
+          const slot = (i + round) & 0x0F;
+          out[slot] = (out[slot] ^ (h1 & 0xFF) ^ ((h2 >>> ((i & 3) * 8)) & 0xFF)) & 0xFF;
+        }
+      }
+      return out;
+    }
+
+    function setKeyMode(mode) {
+      currentKeyMode = mode;
+      document.getElementById('tabKeyDefault').className = 'seg-btn' + (mode === 'default' ? ' active' : '');
+      document.getElementById('tabKeyPass').className = 'seg-btn' + (mode === 'passphrase' ? ' active' : '');
+      document.getElementById('tabKeyHex').className = 'seg-btn' + (mode === 'hex' ? ' active' : '');
+      document.getElementById('panelKeyDefault').classList.toggle('hidden', mode !== 'default');
+      document.getElementById('panelKeyPass').classList.toggle('hidden', mode !== 'passphrase');
+      document.getElementById('panelKeyHex').classList.toggle('hidden', mode !== 'hex');
+      updateActiveKey();
+    }
+
+    function generateRandomPassword() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*';
+      let pass = 'Mtfw_';
+      const rnd = new Uint8Array(14);
+      crypto.getRandomValues(rnd);
+      for (let i = 0; i < rnd.length; i++) pass += chars[rnd[i] % chars.length];
+      document.getElementById('customPassInput').value = pass;
+      updateActiveKey();
+      showToast('🎲 Password acak baru dibuat!');
+    }
+
+    function generateRandomHexKey() {
+      const rnd = new Uint8Array(16);
+      crypto.getRandomValues(rnd);
+      document.getElementById('customHexInput').value = Array.from(rnd).map(b => b.toString(16).toUpperCase().padStart(2, '0')).join(' ');
+      updateActiveKey();
+      showToast('🎲 Kunci 16-Byte Hex acak dibuat!');
+    }
+
+    function updateActiveKey() {
+      const badge = document.getElementById('keyStatusBadge');
+      if (currentKeyMode === 'default') {
+        activeMasterKey = new Uint8Array(DEFAULT_KEY);
+        badge.innerText = '● DEFAULT KEY (16 BYTES)'; badge.style.color = '#4ade80';
+      } else if (currentKeyMode === 'passphrase') {
+        activeMasterKey = deriveKeyFromPassphrase(document.getElementById('customPassInput').value);
+        badge.innerText = '● DERIVED KEY (16 BYTES)'; badge.style.color = '#38bdf8';
+      } else {
+        const rawHex = document.getElementById('customHexInput').value.replace(/[^0-9a-fA-F]/g, '');
+        if (rawHex.length === 32) {
+          for (let i = 0; i < 16; i++) activeMasterKey[i] = parseInt(rawHex.substring(i * 2, i * 2 + 2), 16);
+          badge.innerText = '● CUSTOM HEX VALID (16 BYTES)'; badge.style.color = '#4ade80';
+        } else {
+          badge.innerText = `⚠ KURANG (${rawHex.length}/32 HEX)`; badge.style.color = '#fb7185';
+        }
+      }
+      document.getElementById('activeKeyHexDisplay').innerText = Array.from(activeMasterKey).map(b => b.toString(16).toUpperCase().padStart(2, '0')).join(' ');
+      const hexCpp = Array.from(activeMasterKey).map(b => '0x' + b.toString(16).toUpperCase().padStart(2, '0'));
+      document.getElementById('cppCodeBox').innerText =
+`static const uint8_t MTFW_MAGIC[8] = {'M', 'T', 'F', 'W', 0x01, 0x26, 0xA5, 0x5A};
+static const uint8_t TRZK_MASTER_KEY[16] = {
+  ${hexCpp.slice(0, 8).join(', ')},
+  ${hexCpp.slice(8, 16).join(', ')}
+};`;
+    }
+
+    function copyCppSnippet() {
+      navigator.clipboard.writeText(document.getElementById('cppCodeBox').innerText);
+      showToast('📑 Kode C++ MTFW_MAGIC & KEY disalin!');
+    }
+
+    function encryptByte(plainByte, pos, salt) {
+      const rol3 = ((plainByte << 3) | (plainByte >>> 5)) & 0xFF;
+      const k = activeMasterKey[pos & 0x0F];
+      const s = (salt >>> ((pos & 3) * 8)) & 0xFF;
+      const mix = (Math.imul(pos, 0x45D9F3B) ^ salt) >>> 0;
+      const m = ((mix >>> 16) ^ (mix & 0xFF)) & 0xFF;
+      return (rol3 ^ ((k + s) & 0xFF) ^ m) & 0xFF;
+    }
+
+    function decryptByte(cipherByte, pos, salt) {
+      const k = activeMasterKey[pos & 0x0F];
+      const s = (salt >>> ((pos & 3) * 8)) & 0xFF;
+      const mix = (Math.imul(pos, 0x45D9F3B) ^ salt) >>> 0;
+      const m = ((mix >>> 16) ^ (mix & 0xFF)) & 0xFF;
+      const unxored = (cipherByte ^ ((k + s) & 0xFF) ^ m) & 0xFF;
+      return ((unxored >>> 3) | (unxored << 5)) & 0xFF;
+    }
+
+    function onFilePicked(type) {
+      if (type === 'fw') {
+        const f = document.getElementById('fwFile').files[0];
+        if (f) {
+          document.getElementById('dzFw').classList.add('loaded');
+          document.getElementById('fwInfoLbl').innerText = `${f.name} (${(f.size / 1024).toFixed(1)} KB)`;
+          document.getElementById('stFwSize').innerText = `${f.size.toLocaleString('id-ID')} B (${(f.size / 1024).toFixed(1)} KB)`;
+        }
+      } else {
+        const f = document.getElementById('htmlFile').files[0];
+        if (f) {
+          document.getElementById('dzHtml').classList.add('loaded');
+          document.getElementById('htmlInfoLbl').innerText = `${f.name} (${(f.size / 1024).toFixed(1)} KB)`;
+          document.getElementById('stHtmlSize').innerText = `${f.size.toLocaleString('id-ID')} B (${(f.size / 1024).toFixed(1)} KB)`;
+        }
+      }
+      const fwF = document.getElementById('fwFile').files[0];
+      const htF = document.getElementById('htmlFile').files[0];
+      if (fwF) {
+        const tot = 24 + fwF.size + (htF ? htF.size : 0);
+        document.getElementById('stTotalSize').innerText = `${(tot / 1024).toFixed(1)} KB`;
+        const st = document.getElementById('stBuildStatus');
+        st.innerText = 'Siap Dienkripsi (.mtfw)'; st.style.color = '#38bdf8';
+      }
+    }
+
+    async function buildMtfwBundle() {
+      const fwInput = document.getElementById('fwFile').files[0];
+      const htmlInput = document.getElementById('htmlFile').files[0];
+      if (!fwInput) { alert('Pilih file Firmware (.bin) terlebih dahulu!'); return; }
+
+      const btn = document.getElementById('btnBuild');
+      btn.disabled = true;
+      btn.innerHTML = '<span>⏳</span><span>MENGENKRIPSI PAKET .MTFW...</span>';
+      try {
+        const fwBuf = new Uint8Array(await fwInput.arrayBuffer());
+        const htmlBuf = htmlInput ? new Uint8Array(await htmlInput.arrayBuffer()) : new Uint8Array(0);
+        let crc = crc32Update(0, fwBuf);
+        if (htmlBuf.length > 0) crc = crc32Update(crc, htmlBuf);
+
+        const saltArr = new Uint32Array(1);
+        crypto.getRandomValues(saltArr);
+        const salt = saltArr[0] >>> 0;
+
+        const outBuf = new Uint8Array(24 + fwBuf.length + htmlBuf.length);
+        const view = new DataView(outBuf.buffer);
+        outBuf.set(MTFW_MAGIC, 0);
+        view.setUint32(8, fwBuf.length, true);
+        view.setUint32(12, htmlBuf.length, true);
+        view.setUint32(16, salt, true);
+        view.setUint32(20, crc, true);
+
+        let pos = 0;
+        for (let i = 0; i < fwBuf.length; i++, pos++) outBuf[24 + pos] = encryptByte(fwBuf[i], pos, salt);
+        for (let i = 0; i < htmlBuf.length; i++, pos++) outBuf[24 + pos] = encryptByte(htmlBuf[i], pos, salt);
+
+        const st = document.getElementById('stBuildStatus');
+        st.innerText = '✓ TERENKRIPSI & VALID (.MTFW)'; st.style.color = '#4ade80';
+        document.getElementById('stTotalSize').innerText = `${outBuf.length.toLocaleString('id-ID')} B (${(outBuf.length / 1024).toFixed(1)} KB)`;
+        document.getElementById('stSalt').innerText = '0x' + salt.toString(16).toUpperCase().padStart(8, '0');
+        document.getElementById('stCrc').innerText = '0x' + crc.toString(16).toUpperCase().padStart(8, '0');
+
+        const blob = new Blob([outBuf], { type: 'application/octet-stream' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        let outName = document.getElementById('outName').value.trim() || 'Mixtrix_Firmware.mtfw';
+        if (!outName.toLowerCase().endsWith('.mtfw')) outName += '.mtfw';
+        a.download = outName;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast(`✓ Paket ${outName} berhasil dienkripsi!`);
+      } catch (err) {
+        alert('Gagal mengenkripsi: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>⚡</span><span>ENKRIPSI &amp; DOWNLOAD PAKET .MTFW SEKARANG</span>';
+      }
+    }
+
+    async function verifyMtfwPackage(e) {
+      const f = e.target.files[0];
+      const box = document.getElementById('verifyResultBox');
+      if (!f) return;
+      box.classList.remove('hidden');
+      const buf = new Uint8Array(await f.arrayBuffer());
+      if (buf.length < 24) { box.innerHTML = '<span style="color:#fb7185;font-weight:700;">✕ File terlalu kecil / tidak valid!</span>'; return; }
+
+      const isMtfw = MTFW_MAGIC.every((b, i) => buf[i] === b);
+      const isTrzk = LEGACY_TRZK_MAGIC.every((b, i) => buf[i] === b);
+      if (!isMtfw && !isTrzk) { box.innerHTML = '<span style="color:#fb7185;font-weight:700;">✕ Magic Signature tidak cocok! Bukan paket .mtfw yang sah.</span>'; return; }
+
+      const view = new DataView(buf.buffer);
+      const fwSize = view.getUint32(8, true), htmlSize = view.getUint32(12, true), salt = view.getUint32(16, true), expectedCrc = view.getUint32(20, true);
+      if (buf.length < 24 + fwSize + htmlSize) { box.innerHTML = '<span style="color:#fb7185;font-weight:700;">✕ File terpotong!</span>'; return; }
+
+      const plain = new Uint8Array(fwSize + htmlSize);
+      for (let i = 0; i < plain.length; i++) plain[i] = decryptByte(buf[24 + i], i, salt);
+      const calcCrc = crc32Update(0, plain);
+      if (calcCrc === expectedCrc) {
+        box.innerHTML = `
+          <div style="color:#4ade80;font-weight:700;">✓ VERIFIKASI SUKSES (${isMtfw ? 'MTFW' : 'TRZK Legacy'} • CRC32 UTUH 100%)</div>
+          <div>• Firmware Size : <b>${fwSize.toLocaleString('id-ID')} B</b></div>
+          <div>• HTML Size     : <b>${htmlSize.toLocaleString('id-ID')} B</b></div>
+          <div>• Dynamic Salt  : <b>0x${salt.toString(16).toUpperCase().padStart(8, '0')}</b></div>
+          <div>• Checksum CRC32: <b>0x${calcCrc.toString(16).toUpperCase().padStart(8, '0')}</b></div>`;
+      } else {
+        box.innerHTML = `<div style="color:#fb7185;font-weight:700;">✕ VERIFIKASI GAGAL! Kunci salah atau file dimodifikasi.</div>`;
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', updateActiveKey);
+  </script>
+</body>
+</html>

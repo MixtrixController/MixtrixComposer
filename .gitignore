@@ -1,0 +1,24 @@
+# Python & Build Artifacts
+__pycache__/
+*.py[cod]
+*.spec.bak
+build/
+dist/
+dist_installer/
+dist_nuitka/
+releases/
+
+# Local workspace / backups / media
+.vscode/
+autosave/
+backups/
+archive/
+Reverensi/
+*.exe
+*.zip
+*.mp4
+*.mov
+*.avi
+*.wav
+*.log
+installer/app_payload.zip
